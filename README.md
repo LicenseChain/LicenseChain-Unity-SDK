@@ -111,6 +111,22 @@ public async void CreateAndValidateLicense(string appId, string email)
 }
 ```
 
+### Device Activation
+
+Products set to explicit activation require the device to activate before verification succeeds. Store the returned `activationToken`; deactivation needs it. `ActivateLicenseAsync(licenseId)` still updates license status and is separate from device activation.
+
+```csharp
+// Activate this device (hardware ID defaults to this machine when omitted)
+var activation = await client.ActivateDeviceAsync(licenseKey, null, "Office laptop");
+Debug.Log(activation["activationToken"]?.ToString());
+
+// Verify as usual once the device is activated
+var verified = await client.VerifyLicenseWithDetailsAsync(licenseKey);
+
+// Release the device, for example before moving to a new machine
+await client.DeactivateDeviceAsync(licenseKey, activation["activationToken"]?.ToString());
+```
+
 ### Health Check
 
 ```csharp

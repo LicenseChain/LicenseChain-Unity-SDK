@@ -32,6 +32,8 @@ build-ci/
 ExportedObj/
 .consulo/
 *.csproj
+!tests/**/*.csproj
+tests/**/bin/
 *.unityproj
 *.sln
 *.suo

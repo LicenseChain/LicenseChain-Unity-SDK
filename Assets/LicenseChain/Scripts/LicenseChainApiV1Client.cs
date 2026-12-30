@@ -101,6 +101,35 @@ namespace LicenseChain.Unity
             return PatchAsync($"/licenses/{licenseId}/revoke", new { reason });
         }
 
+        /// <summary>
+        /// Bind this device with POST /licenses/activate. This does not change license status;
+        /// ActivateLicenseAsync(licenseId) remains the status update.
+        /// When hwuid is omitted, the helper uses the same default hardware ID as VerifyLicenseWithDetailsAsync.
+        /// </summary>
+        public Task<JObject> ActivateDeviceAsync(string licenseKey, string hwuid = null, string label = null)
+        {
+            if (string.IsNullOrWhiteSpace(licenseKey))
+                throw new ApiException("license_key cannot be empty", 0);
+            var resolved = string.IsNullOrWhiteSpace(hwuid) ? DefaultVerifyHwuid() : hwuid.Trim();
+            if (string.IsNullOrWhiteSpace(label))
+                return PostAsync("/licenses/activate", new { key = licenseKey, hwuid = resolved });
+            return PostAsync("/licenses/activate", new { key = licenseKey, hwuid = resolved, label = label.Trim() });
+        }
+
+        /// <summary>
+        /// Release a device activated by ActivateDeviceAsync(), using its activationToken.
+        /// </summary>
+        public Task<JObject> DeactivateDeviceAsync(string licenseKey, string activationToken, string hwuid = null)
+        {
+            if (string.IsNullOrWhiteSpace(licenseKey))
+                throw new ApiException("license_key cannot be empty", 0);
+            if (string.IsNullOrWhiteSpace(activationToken))
+                throw new ApiException("activation_token cannot be empty", 0);
+            if (string.IsNullOrWhiteSpace(hwuid))
+                return PostAsync("/licenses/deactivate", new { key = licenseKey, activationToken });
+            return PostAsync("/licenses/deactivate", new { key = licenseKey, activationToken, hwuid = hwuid.Trim() });
+        }
+
         public Task<JObject> ActivateLicenseAsync(string licenseId)
         {
             return PatchAsync($"/licenses/{licenseId}/activate", new { });
